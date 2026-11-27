@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إمكانية الوصول — Accessibility | مرساة</title>
+  <meta name="description" content="أدوات إمكانية الوصول والتخصيص البصري لموقع مرساة">
+
+  <!-- تطبيق فوري قبل الرسم لمنع الوميض -->
+  <script>
+    (function(){
+      try{
+        var t = localStorage.getItem('mersah_theme') || 'light';
+        var sys = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (t==='dark' || (t==='auto' && sys)) document.documentElement.setAttribute('data-theme','dark');
+        var a = JSON.parse(localStorage.getItem('mersah_a11y') || '{}');
+        if (a.fontScale) document.documentElement.style.setProperty('--a11y-font-scale', a.fontScale);
+        if (a.brightness) document.documentElement.style.setProperty('--a11y-brightness', a.brightness);
+        if (a.letterSpacing != null) document.documentElement.style.setProperty('--a11y-letter-spacing', a.letterSpacing+'px');
+        if (a.lineHeight) document.documentElement.style.setProperty('--a11y-line-height', a.lineHeight);
+      }catch(e){}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/a11y.css">
+
+  <style>
+    :root{
+      --blue:#075A91; --green:#159B65; --turq:#35B8B0;
+      --light-blue:#EAF5FC; --light-green:#F0F8F3; --white:#FFF;
+      --text:#263746; --muted:#566776; --border:#d4e4ee;
+      --radius:18px; --shadow:0 6px 22px rgba(7,90,145,.09);
+      --font-head:'Cairo','IBM Plex Sans Arabic',sans-serif;
+      --font-body:'IBM Plex Sans Arabic','Inter',sans-serif;
+    }
+    html[lang="en"]{ --font-head:'Inter',sans-serif; --font-body:'Inter',sans-serif; }
+
+    /* دارك مود متوافق مع about.html */
+    html[data-theme="dark"]{
+      --light-blue:#0f2a3d; --light-green:#0f2b22; --text:#e5eef5;
+      --muted:#a8bbc9; --border:#25445a; --white:#0a1a26;
+      color-scheme:dark;
+    }
+    *,*::before,*::after{ box-sizing:border-box; }
+    body{ margin:0; font-family:var(--font-body); color:var(--text); background:var(--white); line-height:1.8; }
+    h1,h2,h3,h4{ font-family:var(--font-head); color:var(--blue); margin:0 0 .5em; line-height:1.35; }
+    html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3 { color:#7cc7f2; }
+    .container{ max-width:1100px; margin:0 auto; padding:0 20px; }
+
+    /* Hero */
+    .acc-hero{
+      padding:70px 0 40px;
+      background:linear-gradient(135deg, var(--light-blue) 0%, var(--light-green) 100%);
+      text-align:center;
+    }
+    .acc-hero h1{ font-size:clamp(1.9rem,4.5vw,2.8rem); font-weight:800; }
+    .acc-hero p{ color:var(--muted); max-width:640px; margin:0 auto; font-size:1.05rem; }
+
+    /* Header بسيط */
+    .mini-head{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0; border-bottom:1px solid var(--border);
+      gap:14px; flex-wrap:wrap;
+    }
+    .mini-head a.brand{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--blue); font-weight:800; font-family:var(--font-head); }
+    .mini-head img{ height:42px; }
+    .mini-head .back{ padding:8px 16px; border-radius:10px; background:var(--blue); color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; }
+
+    /* Settings */
+    .settings{ padding:40px 0 80px; display:grid; gap:22px; }
+    .settings-group{
+      background:var(--white); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px;
+      box-shadow:var(--shadow);
+    }
+    html[data-theme="dark"] .settings-group{ background:#0f2233; }
+    .settings-group > h2{
+      font-size:1.15rem; margin-bottom:4px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .settings-group > h2 svg{ width:22px; height:22px; color:var(--green); flex-shrink:0; }
+    .settings-group > .desc{ color:var(--muted); font-size:.9rem; margin:0 0 18px; }
+
+    .row{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; padding:12px 0; border-bottom:1px solid var(--border);
+    }
+    .row:last-child{ border-bottom:0; }
+    .row label{ font-weight:500; flex:1; }
+
+    .switch{
+      position:relative; width:48px; height:26px; border-radius:999px;
+      background:#ccc; border:0; cursor:pointer; transition:background .2s;
+      flex-shrink:0;
+    }
+    .switch[aria-checked="true"]{ background:var(--green); }
+    .switch::after{
+      content:""; position:absolute; top:3px; inset-inline-start:3px;
+      width:20px; height:20px; border-radius:50%; background:#fff;
+      transition:transform .2s;
+    }
+    .switch[aria-checked="true"]::after{ transform:translateX(22px); }
+    html[dir="rtl"] .switch[aria-checked="true"]::after{ transform:translateX(-22px); }
+
+    .slider-wrap{ display:flex; align-items:center; gap:12px; flex:1; max-width:340px; }
+    .slider-wrap input[type="range"]{ flex:1; accent-color:var(--green); }
+    .slider-val{ min-width:52px; text-align:center; font-weight:700; color:var(--blue); }
+
+    .segmented{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .segmented button{
+      flex:1; min-width:110px; padding:10px 14px; border-radius:10px;
+      border:1.5px solid var(--border); background:var(--white);
+      color:var(--text); cursor:pointer; font-family:inherit;
+      font-size:.9rem; font-weight:500; transition:all .2s;
+    }
+    html[data-theme="dark"] .segmented button{ background:#152a3d; color:#e5eef5; border-color:#25445a; }
+    .segmented button:hover{ border-color:var(--turq); }
+    .segmented button[aria-pressed="true"]{
+      background:linear-gradient(135deg,var(--blue),var(--green));
+      color:#fff; border-color:transparent;
+      box-shadow:0 4px 12px rgba(7,90,145,.25);
+    }
+    .segmented button[aria-pressed="true"]::before{ content:"✓ "; font-weight:800; }
+
+    .cv-preview{
+      display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+      gap:12px; margin-top:14px;
+    }
+    .cv-card{
+      padding:16px; border-radius:12px; border:1px solid var(--border);
+      background:var(--light-blue); text-align:center; font-size:.85rem;
+    }
+    .cv-card .swatch{ display:flex; gap:6px; justify-content:center; margin-bottom:10px; }
+    .cv-card .swatch span{ width:22px; height:22px; border-radius:50%; }
+
+    .reset-zone{
+      text-align:center; padding:30px 20px;
+      border:2px dashed var(--border); border-radius:var(--radius);
+      margin-top:20px;
+    }
+    .btn-reset{
+      padding:12px 28px; border-radius:10px; border:0;
+      background:linear-gradient(135deg,#c0392b,#e74c3c);
+      color:#fff; font-family:inherit; font-size:1rem; font-weight:700; cursor:pointer;
+    }
+
+    .toast{
+      position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(100px);
+      background:var(--blue); color:#fff; padding:12px 24px; border-radius:10px;
+      opacity:0; transition:all .3s; z-index:10000; font-weight:600; font-size:.9rem;
+    }
+    .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container mini-head">
+      <a class="brand" href="index.html">
+        <img src="images/logo_mersah.png" alt="مرساة">
+        <span>مرساة</span>
+      </a>
+      <a class="back" href="index.html" data-i18n="back">← العودة للموقع</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="acc-hero">
+      <div class="container">
+        <h1 data-i18n="acc_title">إمكانية الوصول</h1>
+        <p data-i18n="acc_subtitle">تجربة رقمية تناسب الجميع — خصّص تجربة تصفحك حسب احتياجاتك.</p>
+      </div>
+    </section>
+
+    <section class="settings container" aria-label="Accessibility settings">
+
+      <!-- 1) السطوع -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span data-i18n="grp_brightness">السطوع</span>
+        </h2>
+        <p class="desc" data-i18n="grp_brightness_desc">اضبط سطوع الموقع بالكامل.</p>
+        <div class="row">
+          <label for="brightnessSlider" data-i18n="lbl_brightness">مستوى السطوع</label>
+          <div class="slider-wrap">
+            <input type="range" id="brightnessSlider" min="0.6" max="1.3" step="0.05" value="1">
+            <span class="slider-val" id="brightnessVal">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2) المظهر -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8l1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+          <span data-i18n="grp_theme">المظهر</span>
+        </h2>
+        <p class="desc" data-i18n="grp_theme_desc">فاتح، داكن، أو تلقائي حسب الجهاز.</p>
+        <div class="segmented" id="themeGroup" role="group">
+          <button data-theme="light" aria-pressed="false" data-i18n="theme_light">فاتح</button>
+          <button data-theme="dark" aria-pressed="false" data-i18n="theme_dark">داكن</button>
+          <button data-theme="auto" aria-pressed="false" data-i18n="theme_auto">تلقائي</button>
+        </div>
+      </div>
+
+      <!-- 3) اللغة -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+          <span data-i18n="grp_lang">اللغة</span>
+        </h2>
+        <p class="desc" data-i18n="grp_lang_desc">العربية أو الإنجليزية.</p>
+        <div class="segmented" id="langGroup" role="group">
+          <button data-lang="ar" aria-pressed="false">العربية</button>
+          <button data-lang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+
+      <!-- 4) النصوص -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l8-16 8 16M6 14h12"/></svg>
+          <span data-i18n="grp_text">النصوص والقراءة</span>
+        </h2>
+
+        <div class="row">
+          <label for="fontSlider" data-i18n="lbl_font">حجم الخط</label>
+          <div class="slider-wrap">
+            <input type="range" id="fontSlider" min="0.85" max="1.6" step="0.05" value="1">
+            <span class="slider-val" id="fontVal">100%</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="spacingSlider" data-i18n="lbl_spacing">تباعد الحروف</label>
+          <div class="slider-wrap">
+            <input type="range" id="spacingSlider" min="0" max="2" step="0.25" value="0">
+            <span class="slider-val" id="spacingVal">0</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="lineHeightSlider" data-i18n="lbl_lineheight">تباعد الأسطر</label>
+          <div class="slider-wrap">
+            <input type="range" id="lineHeightSlider" min="1.4" max="2.2" step="0.1" value="1.7">
+            <span class="slider-val" id="lineHeightVal">1.7</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <label data-i18n="lbl_readable_font">خط سهل القراءة</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="readableFont"></button>
+        </div>
+
+        <div class="row">
+          <label data-i18n="lbl_underline">تسطير الروابط</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="underlineLinks"></button>
+        </div>
+
+        <div class="row">
+          <label data-i18n="lbl_highlight_headings">إبراز العناوين</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="highlightHeadings"></button>
+        </div>
+      </div>
+
+      <!-- 5) عمى الألوان -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>
+          <span data-i18n="grp_cv">عمى الألوان</span>
+        </h2>
+        <p class="desc" data-i18n="grp_cv_desc">اختر الوضع الذي يناسب نوع ضعف تمييز الألوان لديك.</p>
+        <div class="segmented" id="cvGroup" role="group">
+          <button data-cv="normal" aria-pressed="false" data-i18n="cv_normal">طبيعي</button>
+          <button data-cv="protanopia" aria-pressed="false" data-i18n="cv_protanopia">ضعف الأحمر</button>
+          <button data-cv="deuteranopia" aria-pressed="false" data-i18n="cv_deuteranopia">ضعف الأخضر</button>
+          <button data-cv="tritanopia" aria-pressed="false" data-i18n="cv_tritanopia">ضعف الأزرق/الأصفر</button>
+        </div>
+        <div class="cv-preview" aria-hidden="true">
+          <div class="cv-card">
+            <div class="swatch"><span style="background:#075A91"></span><span style="background:#159B65"></span><span style="background:#35B8B0"></span></div>
+            <div data-i18n="cv_preview_card">ألوان مرساة</div>
+          </div>
+          <div class="cv-card">
+            <div class="swatch"><span style="background:#c0392b"></span><span style="background:#e74c3c"></span><span style="background:#f39c12"></span></div>
+            <div data-i18n="cv_preview_warn">ألوان التحذير</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6) الحركة والتباين -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+          <span data-i18n="grp_motion">الحركة والتباين</span>
+        </h2>
+        <div class="row">
+          <label data-i18n="lbl_contrast">تباين عالٍ</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="highContrast"></button>
+        </div>
+        <div class="row">
+          <label data-i18n="lbl_reduce_motion">تقليل الحركة</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="reduceMotion"></button>
+        </div>
+      </div>
+
+      <!-- 7) خيارات إضافية -->
+      <div class="settings-group">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span data-i18n="grp_extra">خيارات إضافية</span>
+        </h2>
+        <div class="row">
+          <label data-i18n="lbl_focus">إبراز العناصر عند التركيز</label>
+          <button class="switch" role="switch" aria-checked="true" data-toggle="focusVisible"></button>
+        </div>
+        <div class="row">
+          <label data-i18n="lbl_hide_decor">إخفاء الصور الزخرفية</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="hideDecor"></button>
+        </div>
+        <div class="row">
+          <label data-i18n="lbl_big_cursor">مؤشر ماوس كبير</label>
+          <button class="switch" role="switch" aria-checked="false" data-toggle="bigCursor"></button>
+        </div>
+      </div>
+
+      <!-- Reset -->
+      <div class="reset-zone">
+        <p style="margin-bottom:14px;color:var(--muted)" data-i18n="reset_hint">سيتم إعادة جميع الإعدادات إلى الوضع الافتراضي.</p>
+        <button class="btn-reset" id="resetBtn" data-i18n="reset_btn">إعادة ضبط جميع الإعدادات</button>
+      </div>
+
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/a11y.js"></script>
+  <script>
+    (function(){
+      'use strict';
+      var S = window.MersahA11y;
+      if (!S) { console.error('MersahA11y not loaded'); return; }
+      var $ = function(s){ return document.querySelector(s); };
+      var $$ = function(s){ return document.querySelectorAll(s); };
+
+      /* ترجمة */
+      var T = {
+        back: {ar:'← العودة للموقع', en:'← Back to site'},
+        acc_title: {ar:'إمكانية الوصول', en:'Accessibility'},
+        acc_subtitle: {ar:'تجربة رقمية تناسب الجميع — خصّص تجربة تصفحك حسب احتياجاتك.', en:'A better experience for everyone — customize your browsing.'},
+        grp_brightness: {ar:'السطوع', en:'Brightness'},
+        grp_brightness_desc: {ar:'اضبط سطوع الموقع بالكامل.', en:'Adjust site-wide brightness.'},
+        lbl_brightness: {ar:'مستوى السطوع', en:'Brightness level'},
+        grp_theme: {ar:'المظهر', en:'Theme'},
+        grp_theme_desc: {ar:'فاتح، داكن، أو تلقائي حسب الجهاز.', en:'Light, dark, or auto based on device.'},
+        theme_light: {ar:'فاتح', en:'Light'},
+        theme_dark: {ar:'داكن', en:'Dark'},
+        theme_auto: {ar:'تلقائي', en:'Auto'},
+        grp_lang: {ar:'اللغة', en:'Language'},
+        grp_lang_desc: {ar:'العربية أو الإنجليزية.', en:'Arabic or English.'},
+        grp_text: {ar:'النصوص والقراءة', en:'Text & Reading'},
+        lbl_font: {ar:'حجم الخط', en:'Font size'},
+        lbl_spacing: {ar:'تباعد الحروف', en:'Letter spacing'},
+        lbl_lineheight: {ar:'تباعد الأسطر', en:'Line height'},
+        lbl_readable_font: {ar:'خط سهل القراءة', en:'Readable font'},
+        lbl_underline: {ar:'تسطير الروابط', en:'Underline links'},
+        lbl_highlight_headings: {ar:'إبراز العناوين', en:'Highlight headings'},
+        grp_cv: {ar:'عمى الألوان', en:'Color Vision'},
+        grp_cv_desc: {ar:'اختر الوضع الذي يناسب نوع ضعف تمييز الألوان لديك.', en:'Select the mode that fits your color vision.'},
+        cv_normal: {ar:'طبيعي', en:'Normal'},
+        cv_protanopia: {ar:'ضعف الأحمر', en:'Protanopia'},
+        cv_deuteranopia: {ar:'ضعف الأخضر', en:'Deuteranopia'},
+        cv_tritanopia: {ar:'ضعف الأزرق/الأصفر', en:'Tritanopia'},
+        cv_preview_card: {ar:'ألوان مرساة', en:'Mersah palette'},
+        cv_preview_warn: {ar:'ألوان التحذير', en:'Warning palette'},
+        grp_motion: {ar:'الحركة والتباين', en:'Motion & Contrast'},
+        lbl_contrast: {ar:'تباين عالٍ', en:'High contrast'},
+        lbl_reduce_motion: {ar:'تقليل الحركة', en:'Reduce motion'},
+        grp_extra: {ar:'خيارات إضافية', en:'Extra options'},
+        lbl_focus: {ar:'إبراز العناصر عند التركيز', en:'Focus visibility'},
+        lbl_hide_decor: {ar:'إخفاء الصور الزخرفية', en:'Hide decorative images'},
+        lbl_big_cursor: {ar:'مؤشر ماوس كبير', en:'Large cursor'},
+        reset_hint: {ar:'سيتم إعادة جميع الإعدادات إلى الوضع الافتراضي.', en:'All settings will be reset to defaults.'},
+        reset_btn: {ar:'إعادة ضبط جميع الإعدادات', en:'Reset all settings'}
+      };
+
+      function applyLang(){
+        var lang = S.getLang();
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        $$('[data-i18n]').forEach(function(el){
+          var k = el.getAttribute('data-i18n');
+          if (T[k]) el.textContent = T[k][lang];
+        });
+      }
+
+      /* toast */
+      var toastTimer;
+      function toast(msg){
+        var el = $('#toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+      }
+
+      /* sync UI */
+      function syncUI(){
+        var s = S.get();
+        var theme = S.getTheme();
+        var lang = S.getLang();
+
+        $('#brightnessSlider').value = s.brightness;
+        $('#brightnessVal').textContent = Math.round(s.brightness*100) + '%';
+
+        $('#fontSlider').value = s.fontScale;
+        $('#fontVal').textContent = Math.round(s.fontScale*100) + '%';
+
+        $('#spacingSlider').value = s.letterSpacing;
+        $('#spacingVal').textContent = s.letterSpacing;
+
+        $('#lineHeightSlider').value = s.lineHeight;
+        $('#lineHeightVal').textContent = s.lineHeight;
+
+        $$('[data-toggle]').forEach(function(btn){
+          var k = btn.dataset.toggle;
+          var on;
+          if (k === 'highContrast') on = s.contrast === 'high';
+          else on = !!s[k];
+          btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+
+        $$('#themeGroup button').forEach(function(b){
+          b.setAttribute('aria-pressed', b.dataset.theme === theme ? 'true' : 'false');
+        });
+        $$('#langGroup button').forEach(function(b){
+          b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
+        });
+        $$('#cvGroup button').forEach(function(b){
+          b.setAttribute('aria-pressed', b.dataset.cv === s.colorVision ? 'true' : 'false');
+        });
+      }
+
+      /* sliders */
+      $('#brightnessSlider').addEventListener('input', function(e){ S.set({brightness:+e.target.value}); syncUI(); });
+      $('#fontSlider').addEventListener('input', function(e){ S.set({fontScale:+e.target.value}); syncUI(); });
+      $('#spacingSlider').addEventListener('input', function(e){ S.set({letterSpacing:+e.target.value}); syncUI(); });
+      $('#lineHeightSlider').addEventListener('input', function(e){ S.set({lineHeight:+e.target.value}); syncUI(); });
+
+      /* toggles */
+      $$('[data-toggle]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var k = btn.dataset.toggle;
+          var s = S.get();
+          if (k === 'highContrast') S.set({contrast: s.contrast === 'high' ? 'normal' : 'high'});
+          else S.set({ [k]: !s[k] });
+          syncUI();
+        });
+      });
+
+      /* theme */
+      $$('#themeGroup button').forEach(function(b){
+        b.addEventListener('click', function(){
+          var v = b.dataset.theme;
+          // S.setTheme موجودة في a11y.js، لكنها تطبّق data-theme على html
+          localStorage.setItem('mersah_theme', v);
+          var sys = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = v === 'dark' || (v === 'auto' && sys);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          document.body.classList.toggle('dark-mode', dark);
+          syncUI();
+        });
+      });
+
+      /* lang */
+      $$('#langGroup button').forEach(function(b){
+        b.addEventListener('click', function(){
+          S.setLang(b.dataset.lang);
+          applyLang();
+          syncUI();
+        });
+      });
+
+      /* cv */
+      $$('#cvGroup button').forEach(function(b){
+        b.addEventListener('click', function(){
+          S.set({colorVision: b.dataset.cv});
+          syncUI();
+        });
+      });
+
+      /* reset */
+      $('#resetBtn').addEventListener('click', function(){
+        var msg = S.getLang() === 'en' ? 'Reset all accessibility settings?' : 'هل تريد إعادة ضبط جميع إعدادات إمكانية الوصول؟';
+        if (!confirm(msg)) return;
+        S.reset();
+        applyLang();
+        syncUI();
+        toast(S.getLang() === 'en' ? 'All settings reset' : 'تم إعادة ضبط جميع الإعدادات');
+      });
+
+      /* sync خارجي */
+      document.addEventListener('mersah:a11y-change', syncUI);
+      document.addEventListener('mersah:theme-change', syncUI);
+      document.addEventListener('mersah:lang-change', function(){ applyLang(); syncUI(); });
+
+      /* init */
+      applyLang();
+      syncUI();
+
+      /* مزامنة الثيم من localStorage عند التحميل */
+      var savedTheme = localStorage.getItem('mersah_theme') || 'light';
+      var sys = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = savedTheme === 'dark' || (savedTheme === 'auto' && sys);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      document.body.classList.toggle('dark-mode', dark);
+
+    })();
+  </script>
+</body>
+</html>
